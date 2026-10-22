@@ -48,7 +48,7 @@ function MenuCard({ menu, index, onOpen }) {
                 scale.value = withTiming(1, { duration: 120, easing: EASE_OUT });
             }}
             onPress={onOpen}
-            style={({ pressed }) => [pressed && { opacity: 0.9 }]}
+            style={({ pressed }) => [styles.menuItem, pressed && { opacity: 0.9 }]}
         >
             <Animated.View style={[styles.menuCard, anim]}>
                 <View style={[styles.menuIcon, { backgroundColor: menu.bg }]}>
@@ -446,12 +446,15 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         marginBottom: 16,
     },
-    menuCard: {
+    menuItem: {
         width: '48%',
+        marginBottom: 12,
+    },
+    menuCard: {
+        flex: 1,
         borderRadius: 20,
         backgroundColor: '#fff',
         padding: 14,
-        marginBottom: 12,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.05,
