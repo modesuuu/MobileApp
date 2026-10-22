@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import {
     StyleSheet,
     Text,
@@ -10,8 +10,57 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Animated, {
+    useSharedValue,
+    useAnimatedStyle,
+    withTiming,
+    withDelay,
+    Easing,
+    useReducedMotion,
+} from 'react-native-reanimated';
 
-export const Home = ({navigation}) => {
+const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
+
+function MenuCard({ menu, index, onOpen }) {
+    const reduced = useReducedMotion();
+    const op = useSharedValue(0);
+    const y = useSharedValue(reduced ? 0 : 12);
+    const scale = useSharedValue(1);
+
+    useEffect(() => {
+        op.value = withDelay(index * 60, withTiming(1, { duration: 240, easing: EASE_OUT }));
+        y.value = withDelay(index * 60, withTiming(0, { duration: 320, easing: EASE_OUT }));
+    }, []);
+
+    const anim = useAnimatedStyle(() => ({
+        opacity: op.value,
+        transform: [{ translateY: y.value }, { scale: scale.value }],
+    }), []);
+
+    return (
+        <Pressable
+            onInPress={() => {
+                'worklet';
+                scale.value = withTiming(0.97, { duration: 100, easing: EASE_OUT });
+            }}
+            onOutPress={() => {
+                'worklet';
+                scale.value = withTiming(1, { duration: 120, easing: EASE_OUT });
+            }}
+            onPress={onOpen}
+            style={({ pressed }) => [pressed && { opacity: 0.9 }]}
+        >
+            <Animated.View style={[styles.menuCard, anim]}>
+                <View style={[styles.menuIcon, { backgroundColor: menu.bg }]}>
+                    <Ionicons name={menu.icon} size={20} color="#000" />
+                </View>
+                <Text style={styles.menuLabel}>{menu.label}</Text>
+            </Animated.View>
+        </Pressable>
+    );
+}
+
+export const Home = ({ navigation, user, onLogout }) => {
     const today = new Date();
     const dateKey = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
     const [selectedDate, setSelectedDate] = useState(dateKey(today));
@@ -38,8 +87,34 @@ export const Home = ({navigation}) => {
         };
     })
 
-    const hours = today.getHours();
-    const greetingWord = hours < 12 ? 'Morning' : hours < 18 ? 'Afternoon' : 'Evening';
+    const menus = [
+        { key: 'challenge', label: 'Challenge', icon: 'flame-outline', bg: '#ffc46b', run: () => showToast('Daily Challenge ada di bawah') },
+        { key: 'layouting', label: 'Layouting', icon: 'grid-outline', bg: '#a5b4fc', run: () => navigation.navigate('Layouting') },
+        { key: 'profil', label: 'Profil', icon: 'person-circle-outline', bg: '#ff80bf', run: () => navigation.navigate('Profile') },
+        { key: 'material', label: 'Material', icon: 'book-outline', bg: '#c4b5fd', run: () => showToast('Material sedang disiapkan') },
+    ];
+
+    const reduced = useReducedMotion();
+    const profileOp = useSharedValue(0);
+    const profileY = useSharedValue(reduced ? 0 : 12);
+    const logoutOp = useSharedValue(0);
+    const logoutY = useSharedValue(reduced ? 0 : 12);
+
+    useEffect(() => {
+        profileOp.value = withDelay(60, withTiming(1, { duration: 260, easing: EASE_OUT }));
+        profileY.value = withDelay(60, withTiming(0, { duration: 340, easing: EASE_OUT }));
+        logoutOp.value = withDelay(160, withTiming(1, { duration: 260, easing: EASE_OUT }));
+        logoutY.value = withDelay(160, withTiming(0, { duration: 340, easing: EASE_OUT }));
+    }, []);
+
+    const profileAnim = useAnimatedStyle(() => ({
+        opacity: profileOp.value,
+        transform: [{ translateY: profileY.value }],
+    }), []);
+    const logoutAnim = useAnimatedStyle(() => ({
+        opacity: logoutOp.value,
+        transform: [{ translateY: logoutY.value }],
+    }), []);
 
     const toggleJoin = () => {
         setJoined((prev) => {
@@ -55,18 +130,9 @@ export const Home = ({navigation}) => {
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={styles.scrollContent}
             >
-                {/* Header */}
-                <View style={styles.header}>
-                    <Pressable
-                        onPress={() => navigation.navigate('Profile')}
-                        style={({ pressed }) => [styles.userInfo, pressed && styles.pressed]}
-                    >
-                        <Image source={require('../assets/ava.png')} style={styles.avatar} />
-                        <View style={styles.userText}>
-                            <Text style={styles.greeting}>{greetingWord}, Raka</Text>
-                            <Text style={styles.subGreeting}>Today {today.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</Text>
-                        </View>
-                    </Pressable>
+                {/* Judul halaman */}
+                <View style={styles.titleRow}>
+                    <Text style={styles.pageTitle}>HOME PAGE</Text>
                     <Pressable
                         onPress={() => showToast('Cari kelas / pelatih')}
                         style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
@@ -74,6 +140,41 @@ export const Home = ({navigation}) => {
                         <Ionicons name="search-outline" size={22} color="#000" />
                     </Pressable>
                 </View>
+
+                {/* Kartu profil: foto + nama + email */}
+                <Pressable
+                    onPress={() => navigation.navigate('Profile')}
+                    style={({ pressed }) => [pressed && styles.pressed]}
+                >
+                    <Animated.View style={[styles.profileCard, profileAnim]}>
+                        <Image source={require('../assets/ava.png')} style={styles.profilePhoto} />
+                        <View style={styles.profileTexts}>
+                            <Text style={styles.profileName}>{user?.name || 'Raka Alfarezi'}</Text>
+                            <Text style={styles.profileEmail}>{user?.email || 'raka@myapp.dev'}</Text>
+                        </View>
+                        <View style={styles.profilChip}>
+                            <Text style={styles.profilChipText}>PROFIL</Text>
+                        </View>
+                    </Animated.View>
+                </Pressable>
+
+                {/* Grid menu */}
+                <View style={styles.menuGrid}>
+                    {menus.map((m, idx) => (
+                        <MenuCard key={m.key} menu={m} index={idx} onOpen={m.run} />
+                    ))}
+                </View>
+
+                {/* Tombol logout */}
+                <Pressable
+                    onPress={onLogout}
+                    style={({ pressed }) => [pressed && styles.pressed]}
+                >
+                    <Animated.View style={[styles.logoutBtn, logoutAnim]}>
+                        <Ionicons name="log-out-outline" size={18} color="#ff6584" />
+                        <Text style={styles.logoutText}>LOGOUT</Text>
+                    </Animated.View>
+                </Pressable>
 
                 {/* Challenge card */}
                 <Pressable
@@ -283,35 +384,113 @@ const styles = StyleSheet.create({
     pressed: {
         opacity: 0.75,
     },
-    header: {
+    titleRow: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        marginBottom: 20,
+        marginBottom: 16,
     },
-    userInfo: {
+    pageTitle: {
+        fontSize: 20,
+        fontWeight: '800',
+        color: '#000',
+        letterSpacing: 0.5,
+    },
+    profileCard: {
         flexDirection: 'row',
         alignItems: 'center',
-        borderRadius: 12,
+        backgroundColor: '#fff',
+        borderRadius: 24,
+        padding: 16,
+        marginBottom: 16,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.06,
+        shadowRadius: 10,
+        elevation: 3,
     },
-    avatar: {
-        width: 44,
-        height: 44,
-        borderRadius: 22,
+    profilePhoto: {
+        width: 52,
+        height: 52,
+        borderRadius: 26,
         marginRight: 12,
     },
-    userText: {
-        justifyContent: 'center',
+    profileTexts: {
+        flex: 1,
     },
-    greeting: {
+    profileName: {
         fontSize: 16,
         fontWeight: 'bold',
         color: '#000',
     },
-    subGreeting: {
+    profileEmail: {
         fontSize: 12,
-        color: '#666',
+        color: '#8e8e93',
         marginTop: 2,
+    },
+    profilChip: {
+        backgroundColor: '#c4b5fd',
+        borderRadius: 12,
+        paddingHorizontal: 10,
+        paddingVertical: 5,
+    },
+    profilChipText: {
+        fontSize: 10,
+        fontWeight: 'bold',
+        color: '#3b385e',
+        letterSpacing: 1,
+    },
+    menuGrid: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        justifyContent: 'space-between',
+        marginBottom: 16,
+    },
+    menuCard: {
+        width: '48%',
+        borderRadius: 20,
+        backgroundColor: '#fff',
+        padding: 14,
+        marginBottom: 12,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.05,
+        shadowRadius: 8,
+        elevation: 2,
+    },
+    menuIcon: {
+        width: 44,
+        height: 44,
+        borderRadius: 14,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: 10,
+    },
+    menuLabel: {
+        fontSize: 13,
+        fontWeight: '700',
+        color: '#1a1a1a',
+    },
+    logoutBtn: {
+        height: 52,
+        borderRadius: 20,
+        backgroundColor: '#fff',
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
+        marginBottom: 20,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.06,
+        shadowRadius: 10,
+        elevation: 3,
+    },
+    logoutText: {
+        fontSize: 15,
+        fontWeight: '800',
+        color: '#ff6584',
+        letterSpacing: 1,
     },
     iconButton: {
         width: 38,

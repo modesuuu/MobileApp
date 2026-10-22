@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Image, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, Image, StyleSheet, TouchableOpacity, ScrollView, Linking } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialCommunityIcons, FontAwesome5 } from '@expo/vector-icons';
 
@@ -21,7 +21,9 @@ export default function App() {
           />
           <View style={styles.actionButtonsRow}>
             <TouchableOpacity style={styles.followButton}>
-              <Text style={styles.followButtonText}>Follow</Text>
+              <Text style={styles.followButtonText} onPress={() => Linking.openURL('https://twitter.com/raka_alfrezi')}>
+                Follow
+              </Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.saveButton}>
               <FontAwesome5 name="bookmark" size={16} color="#333" />
