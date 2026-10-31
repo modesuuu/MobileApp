@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
     View,
     Text,
@@ -33,7 +33,13 @@ export default function Login({ onLogin }) {
     const [passError, setPassError] = useState('');
     const [loading, setLoading] = useState(false);
     const [shakeKey, setShakeKey] = useState(0);
+    const [focus, setFocus] = useState(null);
     const reduced = useReducedMotion();
+    const passRef = useRef(null);
+
+    const DEMO_USERS = [
+        { email: 'raka@myapp.dev', password: 'raka123', name: 'Raka Alfarezi' },
+    ];
 
     const screenOp = useSharedValue(0);
     const titleOp = useSharedValue(0);
@@ -101,7 +107,8 @@ export default function Login({ onLogin }) {
     const eyeOnAnim = useAnimatedStyle(() => ({ opacity: 1 - eyeOp.value }), []);
 
     const handleLogin = () => {
-        const emailValid = /^\S+@\S+\.\S+$/.test(email.trim());
+        const cleanEmail = email.trim().toLowerCase();
+        const emailValid = /^\S+@\S+\.\S+$/.test(cleanEmail);
         const passValid = password.length >= 6;
         setEmailError(emailValid ? '' : 'Format email belum benar');
         setPassError(passValid ? '' : 'Password minimal 6 karakter');
@@ -113,8 +120,17 @@ export default function Login({ onLogin }) {
 
         setLoading(true);
         setTimeout(() => {
+            const account = DEMO_USERS.find(
+                (u) => u.email === cleanEmail && u.password === password
+            );
+            setLoading(false);
+            if (!account) {
+                setPassError('Email atau password salah');
+                setShakeKey((k) => k + 1);
+                return;
+            }
             screenOp.value = withTiming(0, { duration: 200, easing: EASE_OUT });
-            setTimeout(() => onLogin({ name: 'Raka Alfarezi', email: email.trim() }), 200);
+            setTimeout(() => onLogin({ name: account.name, email: account.email }), 200);
         }, 900);
     };
 
@@ -122,7 +138,7 @@ export default function Login({ onLogin }) {
         <SafeAreaView style={styles.container}>
             <KeyboardAvoidingView
                 style={styles.flex}
-                behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             >
                 <Animated.View style={[styles.screen, screenAnim]}>
                     <View style={styles.content}>
@@ -137,7 +153,6 @@ export default function Login({ onLogin }) {
                                 >
                                     <Ionicons name="phone-portrait" size={30} color="#fff" />
                                 </LinearGradient>
-                                <Text style={styles.flowerDecor}>✳</Text>
                             </View>
                             <Text style={styles.title}>MY APP</Text>
                             <Text style={styles.subtitle}>UTS MOBILE 1</Text>
@@ -146,8 +161,8 @@ export default function Login({ onLogin }) {
                         {/* Form */}
                         <Animated.View style={[styles.card, cardAnim]}>
                             <Text style={styles.label}>Email</Text>
-                            <View style={[styles.inputRow, emailError && styles.inputRowError]}>
-                                <Ionicons name="mail-outline" size={18} color="#8e8e93" style={styles.inputIcon} />
+                            <View style={[styles.inputRow, focus === 'email' && styles.inputRowFocused, emailError && styles.inputRowError]}>
+                                <Ionicons name="mail-outline" size={18} color={focus === 'email' ? '#17a65b' : '#8e8e93'} style={styles.inputIcon} />
                                 <TextInput
                                     style={styles.input}
                                     placeholder="Email kamu"
@@ -155,8 +170,16 @@ export default function Login({ onLogin }) {
                                     autoCapitalize="none"
                                     autoCorrect={false}
                                     keyboardType="email-address"
+                                    textContentType="emailAddress"
+                                    autoComplete="email"
+                                    enterKeyHint="next"
+                                    returnKeyType="next"
+                                    blurOnSubmit={false}
                                     value={email}
-                                    onChangeText={setEmail}
+                                    onChangeText={(t) => { setEmail(t); if (emailError) setEmailError(''); }}
+                                    onFocus={() => setFocus('email')}
+                                    onBlur={() => setFocus(null)}
+                                    onSubmitEditing={() => passRef.current?.focus()}
                                 />
                             </View>
                             {emailError ? (
@@ -166,15 +189,23 @@ export default function Login({ onLogin }) {
                             ) : null}
 
                             <Text style={styles.label}>Password</Text>
-                            <View style={[styles.inputRow, passError && styles.inputRowError]}>
-                                <Ionicons name="lock-closed-outline" size={18} color="#8e8e93" style={styles.inputIcon} />
+                            <View style={[styles.inputRow, focus === 'password' && styles.inputRowFocused, passError && styles.inputRowError]}>
+                                <Ionicons name="lock-closed-outline" size={18} color={focus === 'password' ? '#17a65b' : '#8e8e93'} style={styles.inputIcon} />
                                 <TextInput
+                                    ref={passRef}
                                     style={styles.input}
                                     placeholder="Password kamu"
                                     placeholderTextColor="#b6b6b6"
                                     secureTextEntry={!showPass}
+                                    textContentType="password"
+                                    autoComplete="password"
+                                    enterKeyHint="done"
+                                    returnKeyType="done"
                                     value={password}
-                                    onChangeText={setPassword}
+                                    onChangeText={(t) => { setPassword(t); if (passError) setPassError(''); }}
+                                    onFocus={() => setFocus('password')}
+                                    onBlur={() => setFocus(null)}
+                                    onSubmitEditing={handleLogin}
                                 />
                                 <Pressable
                                     hitSlop={8}
@@ -226,7 +257,11 @@ export default function Login({ onLogin }) {
                             </Pressable>
                         </Animated.View>
 
-                        <Text style={styles.helper}>Demo: email apa pun + password minimal 6 karakter</Text>
+                        <View style={styles.demoBox}>
+                            <Text style={styles.demoLabel}>AKUN DEMO</Text>
+                            <Text style={styles.demoCreds}>raka@myapp.dev</Text>
+                            <Text style={styles.demoCreds}>raka123</Text>
+                        </View>
                     </View>
                 </Animated.View>
             </KeyboardAvoidingView>
@@ -251,8 +286,7 @@ const styles = StyleSheet.create({
     },
     badgeRow: {
         alignItems: 'center',
-        marginBottom: 16,
-        position: 'relative',
+        marginBottom: 20,
     },
     badge: {
         width: 64,
@@ -260,13 +294,6 @@ const styles = StyleSheet.create({
         borderRadius: 32,
         justifyContent: 'center',
         alignItems: 'center',
-    },
-    flowerDecor: {
-        position: 'absolute',
-        right: -26,
-        top: -6,
-        fontSize: 34,
-        color: '#ffb84d',
     },
     title: {
         fontSize: 30,
@@ -314,12 +341,16 @@ const styles = StyleSheet.create({
     inputRowError: {
         borderColor: '#ff6584',
     },
+    inputRowFocused: {
+        borderColor: '#17a65b',
+        backgroundColor: '#fff',
+    },
     inputIcon: {
         marginRight: 10,
     },
     input: {
         flex: 1,
-        fontSize: 15,
+        fontSize: 16,
         color: '#000',
         padding: 0,
     },
@@ -352,6 +383,11 @@ const styles = StyleSheet.create({
         backgroundColor: '#17a65b',
         alignItems: 'center',
         justifyContent: 'center',
+        shadowColor: '#17a65b',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.28,
+        shadowRadius: 8,
+        elevation: 4,
     },
     btnRow: {
         flexDirection: 'row',
@@ -382,10 +418,24 @@ const styles = StyleSheet.create({
         fontSize: 14,
         fontWeight: '600',
     },
-    helper: {
-        textAlign: 'center',
-        color: '#b6b6b6',
-        fontSize: 12,
+    demoBox: {
         marginTop: 18,
+        backgroundColor: '#eef7f1',
+        borderWidth: 1,
+        borderColor: '#d3e9da',
+        borderRadius: 16,
+        padding: 14,
+    },
+    demoLabel: {
+        fontSize: 10,
+        fontWeight: '700',
+        letterSpacing: 2,
+        color: '#17a65b',
+        marginBottom: 6,
+    },
+    demoCreds: {
+        fontSize: 13,
+        color: '#1a1a1a',
+        fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
     },
 });

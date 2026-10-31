@@ -1,11 +1,14 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, Image, StyleSheet, TouchableOpacity, ScrollView, Linking } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { MaterialCommunityIcons, FontAwesome5 } from '@expo/vector-icons';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 
-export default function App() {
+export default function Profile() {
+  const [saved, setSaved] = useState(false);
   return (
-    <ScrollView contentContainerStyle={styles.screen}>
+    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+      <ScrollView contentContainerStyle={styles.screen}>
       <View style={styles.cardContainer}>
         <LinearGradient
           colors={['#17a65b', '#007f3d']}
@@ -20,13 +23,21 @@ export default function App() {
             style={styles.avatarImage}
           />
           <View style={styles.actionButtonsRow}>
-            <TouchableOpacity style={styles.followButton}>
-              <Text style={styles.followButtonText} onPress={() => Linking.openURL('https://twitter.com/raka_alfrezi')}>
+            <TouchableOpacity
+              style={styles.followButton}
+              onPress={() => Linking.openURL('https://twitter.com/raka_alfrezi')}
+            >
+              <Text style={styles.followButtonText}>
                 Follow
               </Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.saveButton}>
-              <FontAwesome5 name="bookmark" size={16} color="#333" />
+            <TouchableOpacity
+              style={styles.saveButton}
+              accessibilityRole="button"
+              accessibilityLabel="Simpan profil"
+              onPress={() => setSaved((v) => !v)}
+            >
+              <Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={16} color="#333" />
             </TouchableOpacity>
           </View>
         </View>
@@ -41,7 +52,7 @@ export default function App() {
         <View style={styles.statsContainer}>
           <View style={styles.statItem}>
             <View style={styles.statIconHeader}>
-              <FontAwesome5 name="star" size={18} color="#000" solid />
+              <Ionicons name="star" size={18} color="#000" />
               <Text style={styles.statValue}>4.9</Text>
             </View>
             <Text style={styles.statLabel}>Rating</Text>
@@ -49,7 +60,7 @@ export default function App() {
 
           <View style={styles.statItem}>
             <View style={styles.statIconHeader}>
-              <MaterialCommunityIcons name="newspaper-variant" size={20} color="#000" />
+              <Ionicons name="newspaper-outline" size={20} color="#000" />
               <Text style={styles.statValue}>25</Text>
             </View>
             <Text style={styles.statLabel}>Posts</Text>
@@ -57,25 +68,35 @@ export default function App() {
 
           <View style={styles.statItem}>
             <View style={styles.statIconHeader}>
-              <FontAwesome5 name="user-alt" size={18} color="#000" />
+              <Ionicons name="person-outline" size={18} color="#000" />
               <Text style={styles.statValue}>12.4K</Text>
             </View>
             <Text style={styles.statLabel}>Followers</Text> 
           </View>
         </View>
 
-        <TouchableOpacity style={styles.contactButton}>
+        <TouchableOpacity
+          style={styles.contactButton}
+          accessibilityRole="button"
+          accessibilityLabel="Hubungi via email"
+          onPress={() => Linking.openURL('mailto:raka@myapp.dev')}
+        >
           <View style={styles.arrowIconBackground}>
-            <FontAwesome5 name="arrow-right" size={14} color="#000" />
+            <Ionicons name="arrow-forward" size={14} color="#000" />
           </View>
           <Text style={styles.contactButtonText}>Get in Touch</Text>
         </TouchableOpacity>
       </View>
-    </ScrollView>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  safe: {
+    flex: 1,
+    backgroundColor: '#eee',
+  },
   screen: {
     flexGrow: 1,
     backgroundColor: '#eee',
@@ -141,7 +162,7 @@ const styles = StyleSheet.create({
   followButtonText: {
     color: '#fff',
     fontSize: 12,
-    fontFamily: 'sans-serif-medium',
+    fontWeight: '600',
   },
   
   saveButton: {
@@ -162,13 +183,12 @@ const styles = StyleSheet.create({
   fullName: {
     fontSize: 18,
     color: '#000',
-    fontFamily: 'sans-serif-medium',
+    fontWeight: '600',
     marginBottom: 2,
   },
   username: {
     fontSize: 13,
     color: '#888',
-    fontFamily: 'sans-serif',
   },
   divider: {
     height: 1,
@@ -196,12 +216,11 @@ const styles = StyleSheet.create({
   statValue: {
     fontSize: 18,
     color: '#000',
-    fontFamily: 'sans-serif-medium',
+    fontWeight: '600',
   },
   statLabel: {
     fontSize: 12,
     color: '#999',
-    fontFamily: 'sans-serif',
   },
 
   contactButton: {
@@ -227,7 +246,7 @@ const styles = StyleSheet.create({
   contactButtonText: {
     color: '#fff',
     fontSize: 13,
-    fontFamily: 'sans-serif-medium',
+    fontWeight: '600',
     textTransform: 'none',
   },
 });

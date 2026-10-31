@@ -17,6 +17,8 @@ import Animated, {
     withDelay,
     Easing,
     useReducedMotion,
+    FadeIn,
+    FadeOut,
 } from 'react-native-reanimated';
 
 const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
@@ -132,8 +134,11 @@ export const Home = ({ navigation, user, onLogout }) => {
             >
                 {/* Judul halaman */}
                 <View style={styles.titleRow}>
-                    <Text style={styles.pageTitle}>HOME PAGE</Text>
+                    <Text style={styles.pageTitle}>Home</Text>
                     <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel="Cari"
+                        hitSlop={6}
                         onPress={() => showToast('Cari kelas / pelatih')}
                         style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
                     >
@@ -187,10 +192,7 @@ export const Home = ({ navigation, user, onLogout }) => {
                             Do your plan before 08:00 AM
                         </Text>
 
-                        <Pressable
-                            onPress={() => showToast('7 teman ikut challenge ini')}
-                            style={({ pressed }) => [styles.avatarStack, pressed && styles.pressed]}
-                        >
+                        <View style={styles.avatarStack}>
                             <Image
                                 source={{ uri: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=100' }}
                                 style={[styles.smallAvatar, { zIndex: 3 }]}
@@ -206,7 +208,7 @@ export const Home = ({ navigation, user, onLogout }) => {
                             <View style={[styles.badgeMore, { marginLeft: -10, zIndex: 0 }]}>
                                 <Text style={styles.badgeText}>+4</Text>
                             </View>
-                        </Pressable>
+                        </View>
 
                         {joined && (
                             <View style={styles.joinedBadge}>
@@ -271,11 +273,8 @@ export const Home = ({ navigation, user, onLogout }) => {
 
                 {/* Plans */}
                 <View style={styles.planGrid}>
-                    <Pressable
-                        onPress={() => showToast('Detail: Yoga Group • Medium')}
-                        style={({ pressed }) => [styles.planCard, styles.orangeCard, pressed && styles.pressed]}
-                    >
-                        <View>
+                    <View style={[styles.planCard, styles.orangeCard]}>
+                        <Pressable onPress={() => showToast('Detail: Yoga Group')} style={({ pressed }) => [pressed && styles.pressed]}>
                             <Text style={styles.intensityText}>Medium</Text>
                             <Text style={styles.planTitle}>Yoga Group</Text>
 
@@ -284,9 +283,12 @@ export const Home = ({ navigation, user, onLogout }) => {
                                 <Text style={styles.planText}>14:00 _ 15:00</Text>
                                 <Text style={styles.planText}>A5 Room</Text>
                             </View>
-                        </View>
+                        </Pressable>
 
                         <Pressable
+                            accessibilityRole="switch"
+                            accessibilityState={{ checked: notifOn }}
+                            accessibilityLabel="Notifikasi pengingat"
                             onPress={() => {
                                 setNotifOn((prev) => !prev);
                                 showToast(notifOn ? 'Notifikasi Yoga Group dimatikan' : 'Notifikasi Yoga Group dinyalakan');
@@ -318,7 +320,7 @@ export const Home = ({ navigation, user, onLogout }) => {
                                 <Text style={styles.trainerName}>Brook Way</Text>
                             </View>
                         </Pressable>
-                    </Pressable>
+                    </View>
 
                     <View style={styles.rightColumn}>
                         <Pressable
@@ -363,9 +365,13 @@ export const Home = ({ navigation, user, onLogout }) => {
 
             {/* Toast */}
             {toast && (
-                <View style={styles.toast}>
+                <Animated.View
+                    entering={FadeIn.duration(180)}
+                    exiting={FadeOut.duration(150)}
+                    style={styles.toast}
+                >
                     <Text style={styles.toastText}>{toast}</Text>
-                </View>
+                </Animated.View>
             )}
         </SafeAreaView>
     );
@@ -638,7 +644,7 @@ const styles = StyleSheet.create({
     orangeCard: {
         backgroundColor: '#ffc46b',
         width: '48%',
-        height: 240,
+        minHeight: 240,
         justifyContent: 'space-between',
     },
     rightColumn: {
@@ -647,7 +653,7 @@ const styles = StyleSheet.create({
     },
     blueCard: {
         backgroundColor: '#a5b4fc',
-        height: 175,
+        minHeight: 175,
     },
     pinkCard: {
         backgroundColor: '#ff80bf',

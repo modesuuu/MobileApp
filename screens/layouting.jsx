@@ -1,4 +1,4 @@
-import react from "react";
+import React from "react";
 import { View, Text, Image, StyleSheet, TouchableOpacity, ScrollView, } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -6,135 +6,60 @@ export default function Layouting() {
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <View style={styles.card}>
+        <ArticleCard
+          title="Pengertian layouting dalam react native"
+          description={"Sistem layouting di React Native berpusat pada Flexbox dengan arah bawaan vertikal (flexDirection: 'column'), di mana tata letak disusun dengan membagi elemen menjadi kontainer luar dan item di dalamnya, serta diatur posisinya menggunakan justifyContent untuk meratakan elemen searah sumbu utama, alignItems untuk meratakan elemen secara menyilang (seperti menyejajarkan teks dan ikon secara vertikal), serta memanfaatkan kombinasi width, height, borderRadius bernilai setengahnya."}
+          image={require('../assets/flexbox.png')}
+        />
 
-          {/* Header Profile */}
-          <View style={styles.header}>
-            <View style={styles.userInfo}>
-              <View style={styles.avatarContainer}>
-                <Image source={require('../assets/ava.png')} style={styles.avatar} />
-              </View>
-              <View style={styles.userTextContainer}>
-                <View style={styles.nameRow}>
-                  <Text style={styles.username}>Raka Alfarezi</Text>
-                  <Text style={styles.heartBadge}></Text>
-                </View>
-                <Text style={styles.timeCategory}>4112755201250007 ・ Informatika</Text>
-              </View>
-            </View>
+        <ArticleCard
+          title="Konsep Dasar Styling di React Native"
+          description={"Berbeda dengan pengembangan web yang menggunakan file CSS terpisah, React Native menggunakan JavaScript Objects untuk mengatur gaya (styling) komponen. Meskipun nama-nama propertinya sangat mirip dengan CSS web (seperti backgroundColor, fontSize, padding), React Native menerapkan aturan camelCase dan tidak menggunakan satuan unit seperti px, em, atau rem. Semua angka ukuran di React Native secara bawaan dihitung berdasarkan Density-independent Pixels (dp)."}
+          image={require('../assets/styling.png')}
+        />
 
-            <View style={styles.headerRight}>
-              <TouchableOpacity style={styles.subscribeButton}>
-                <Text style={styles.subscribeText}>material</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.moreButton}>
-                <Text style={styles.moreIcon}>⋮</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          {/* Heading */}
-          <Text style={styles.title}>
-            Pengertian layouting dalam react native
-          </Text>
-
-          {/* Deskripsi Teks */}
-          <Text style={styles.description}>
-            Sistem layouting di React Native berpusat pada Flexbox dengan arah bawaan vertikal (flexDirection: 'column'), di mana tata letak disusun dengan membagi elemen menjadi kontainer luar dan item di dalamnya, serta diatur posisinya menggunakan justifyContent untuk meratakan elemen searah sumbu utama, alignItems untuk meratakan elemen secara menyilang (seperti menyejajarkan teks dan ikon secara vertikal), serta memanfaatkan kombinasi width, height, borderRadius bernilai setengahnya,
-          </Text>
-
-          {/* Gambar */}
-          <Image
-            source={require('../assets/flexbox.png')}
-            style={styles.articleImage}
-            resizeMode="cover"
-          />
-
-          {/*  */}
-          <TouchableOpacity style={styles.readMoreContainer}>
-            <Text style={styles.readMoreText}>React native</Text>
-          </TouchableOpacity>
-
-          {/* Reaksi / Likes / Badges */}
-          {/* <View style={styles.reactionsContainer}>
-            <View style={[styles.reactionBadge, styles.likeBadge]}>
-              <Text style={styles.reactionEmoji}>🩷</Text>
-              <Text style={styles.likeText}>1328</Text>
-            </View>
-
-            <View style={styles.reactionBadge}>
-              <Text style={styles.reactionEmoji}>✌️</Text>
-              <Text style={styles.reactionText}>458</Text>
-            </View>
-
-            <View style={styles.reactionBadge}>
-              <Text style={styles.reactionEmoji}>🥺</Text>
-              <Text style={styles.reactionText}>23</Text>
-            </View>
-
-            <TouchableOpacity style={styles.addReactionButton}>
-              <Text style={styles.plusIcon}>+</Text>
-            </TouchableOpacity>
-          </View> */}
-
-        </View>
-
-        <View style={styles.card}>
-          {/* Header Profile */}
-          <View style={styles.header}>
-            <View style={styles.userInfo}>
-              <View style={styles.avatarContainer}>
-                <Image source={require('../assets/ava.png')} style={styles.avatar} />
-              </View>
-              <View style={styles.userTextContainer}>
-                <View style={styles.nameRow}>
-                  <Text style={styles.username}>Raka Alfarezi</Text>
-                  <Text style={styles.heartBadge}></Text>
-                </View>
-                <Text style={styles.timeCategory}>4112755201250007 ・ Informatika</Text>
-              </View>
-            </View>
-
-            <View style={styles.headerRight}>
-              <TouchableOpacity style={styles.subscribeButton}>
-                <Text style={styles.subscribeText}>material</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.moreButton}>
-                <Text style={styles.moreIcon}>⋮</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          {/* Heading */}
-          <Text style={styles.title}>
-            Konsep Dasar Styling di React Native
-          </Text>
-
-          {/* Deskripsi Teks */}
-          <Text style={styles.description}>
-            Berbeda dengan pengembangan web yang menggunakan file CSS terpisah, React Native menggunakan JavaScript Objects untuk mengatur gaya (styling) komponen.
-
-            Meskipun nama-nama propertinya sangat mirip dengan CSS web (seperti backgroundColor, fontSize, padding), React Native menerapkan aturan camelCase dan tidak menggunakan satuan unit seperti px, em, atau rem. Semua angka ukuran di React Native secara bawaan dihitung berdasarkan Density-independent Pixels (dp).
-          </Text>
-
-          {/* Gambar */}
-          <Image
-            source={require('../assets/styling.png')}
-            style={styles.articleImage}
-            resizeMode="cover"
-          />
-
-          {/*  */}
-          <TouchableOpacity style={styles.readMoreContainer}>
-            <Text style={styles.readMoreText}>React native</Text>
-          </TouchableOpacity>
-
-        </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
+
+function ArticleCard({ title, description, image }) {
+  return (
+    <View style={styles.card}>
+
+      <View style={styles.header}>
+        <View style={styles.userInfo}>
+          <View style={styles.avatarContainer}>
+            <Image source={require('../assets/ava.png')} style={styles.avatar} />
+          </View>
+          <View style={styles.userTextContainer}>
+            <View style={styles.nameRow}>
+              <Text style={styles.username}>Raka Alfarezi</Text>
+              <Text style={styles.heartBadge}></Text>
+            </View>
+            <Text style={styles.timeCategory}>4112755201250007 ・ Informatika</Text>
+          </View>
+        </View>
+
+        <View style={styles.headerRight}>
+          <TouchableOpacity style={styles.subscribeButton}>
+            <Text style={styles.subscribeText}>material</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.moreButton}>
+            <Text style={styles.moreIcon}>⋮</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+      <Text style={styles.title}>{title}</Text>
+      <Text style={styles.description}>{description}</Text>
+      <Image source={image} style={styles.articleImage} resizeMode="cover" />
+      <TouchableOpacity style={styles.readMoreContainer}>
+        <Text style={styles.readMoreText}>React native</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -214,7 +139,7 @@ const styles = StyleSheet.create({
   },
   subscribeText: {
     fontSize: 12,
-    color: '#FF4D8D',
+    color: '#ff6584',
     fontWeight: '500',
   },
   moreButton: {
@@ -253,7 +178,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   readMoreText: {
-    color: '#FF4D8D',
+    color: '#ff6584',
     fontSize: 14,
     fontWeight: '500',
   }

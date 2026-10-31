@@ -9,22 +9,59 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 import Login from "./screens/login";
 import { Home } from "./screens/home";
 import Layouting from "./screens/layouting";
-import profile from "./screens/profile";
+import Profile from "./screens/profile";
+import RandomScreen from "./screens/random";
 
 const Tab = createBottomTabNavigator();
 const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 
+const USER_KEY = 'myapp:user';
+
 export default function App() {
     const [user, setUser] = useState(null);
+    const [ready, setReady] = useState(false);
     const mainOp = useSharedValue(0);
     const mainAnim = useAnimatedStyle(() => ({ opacity: mainOp.value }), []);
 
     useEffect(() => {
-        mainOp.value = withTiming(1, { duration: 250, easing: EASE_OUT });
+        let alive = true;
+        (async () => {
+            try {
+                const saved = await AsyncStorage.getItem(USER_KEY);
+                if (alive && saved) setUser(JSON.parse(saved));
+            } catch (e) {}
+            if (alive) {
+                setReady(true);
+                mainOp.value = withTiming(1, { duration: 250, easing: EASE_OUT });
+            }
+        })();
+        return () => { alive = false; };
     }, []);
+
+    const handleLogin = async (u) => {
+        setUser(u);
+        try { await AsyncStorage.setItem(USER_KEY, JSON.stringify(u)); } catch (e) {}
+    };
+
+    const handleLogout = async () => {
+        setUser(null);
+        try { await AsyncStorage.removeItem(USER_KEY); } catch (e) {}
+    };
+
+    if (!ready) {
+        return (
+            <SafeAreaProvider>
+                <View style={splashStyles.container}>
+                    <ActivityIndicator size="large" color="#17a65b" />
+                </View>
+            </SafeAreaProvider>
+        );
+    }
 
     return (
         <SafeAreaProvider>
@@ -46,9 +83,10 @@ export default function App() {
                         }}>
                             <Tab.Screen
                                 name="Home"
-                                component={(props) => <Home {...props} user={user} onLogout={() => setUser(null)} />}
                                 options={{ tabBarIcon: ({ focused, color, size }) => (<Ionicons name={focused ? "home" : "home-outline"} size={size} color={color} />) }}
-                            />
+                            >
+                                {(props) => <Home {...props} user={user} onLogout={handleLogout} />}
+                            </Tab.Screen>
                             <Tab.Screen
                                 name="Layouting"
                                 component={Layouting}
@@ -56,15 +94,29 @@ export default function App() {
                             />
                             <Tab.Screen
                                 name="Profile"
-                                component={profile}
+                                component={Profile}
                                 options={{ tabBarIcon: ({ focused, color, size }) => (<Ionicons name={focused ? "person" : "person-outline"} size={size} color={color} />) }}
+                            />
+                            <Tab.Screen
+                                name="Random"
+                                component={RandomScreen}
+                                options={{ tabBarIcon: ({ focused, color, size }) => (<Ionicons name={focused ? "sparkles" : "sparkles-outline"} size={size} color={color} />) }}
                             />
                         </Tab.Navigator>
                     </NavigationContainer>
                 </Animated.View>
             ) : (
-                <Login onLogin={setUser} />
+                <Login onLogin={handleLogin} />
             )}
         </SafeAreaProvider>
     );
 }
+
+const splashStyles = StyleSheet.create({
+    container: {
+        flex: 1,
+        backgroundColor: '#f8f9fe',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+});
