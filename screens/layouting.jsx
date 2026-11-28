@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useState } from "react";
 import { View, Text, Image, StyleSheet, TouchableOpacity, ScrollView, } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Like from '../component/Like.jsx';
 
 export default function Layouting() {
   return (
@@ -25,6 +26,7 @@ export default function Layouting() {
 
 
 function ArticleCard({ title, description, image }) {
+  const [read, setRead] = useState(false);
   return (
     <View style={styles.card}>
 
@@ -43,11 +45,13 @@ function ArticleCard({ title, description, image }) {
         </View>
 
         <View style={styles.headerRight}>
-          <TouchableOpacity style={styles.subscribeButton}>
-            <Text style={styles.subscribeText}>material</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.moreButton}>
-            <Text style={styles.moreIcon}>⋮</Text>
+          <TouchableOpacity
+            style={[styles.subscribeButton, read && styles.readButton]}
+            onPress={() => setRead(!read)}
+          >
+            <Text style={[styles.subscribeText, read && styles.readText]}>
+              {read ? '✓ Dibaca' : 'Belum dibaca'}
+            </Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -57,6 +61,7 @@ function ArticleCard({ title, description, image }) {
       <TouchableOpacity style={styles.readMoreContainer}>
         <Text style={styles.readMoreText}>React native</Text>
       </TouchableOpacity>
+      <Like />
     </View>
   );
 }

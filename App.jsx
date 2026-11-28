@@ -15,7 +15,7 @@ import Login from "./screens/login";
 import { Home } from "./screens/home";
 import Layouting from "./screens/layouting";
 import Profile from "./screens/profile";
-import RandomScreen from "./screens/random";
+import Bmkg from "./screens/BMKG";
 
 const Tab = createBottomTabNavigator();
 const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
@@ -99,7 +99,7 @@ export default function App() {
                             />
                             <Tab.Screen
                                 name="Random"
-                                component={RandomScreen}
+                                component={Bmkg}
                                 options={{ tabBarIcon: ({ focused, color, size }) => (<Ionicons name={focused ? "sparkles" : "sparkles-outline"} size={size} color={color} />) }}
                             />
                         </Tab.Navigator>
