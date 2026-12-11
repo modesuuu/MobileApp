@@ -25,7 +25,7 @@ import Animated, {
 const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 const EASE_IN_OUT = Easing.bezier(0.77, 0, 0.175, 1);
 
-export default function Login({ onLogin }) {
+export default function Login({ navigation, onLogin }) {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [showPass, setShowPass] = useState(false);
@@ -130,7 +130,16 @@ export default function Login({ onLogin }) {
                 return;
             }
             screenOp.value = withTiming(0, { duration: 200, easing: EASE_OUT });
-            setTimeout(() => onLogin({ name: account.name, email: account.email }), 200);
+            setTimeout(() => {
+                // simpan sesi dulu, baru pindah ke layar utama
+                onLogin({ name: account.name, email: account.email });
+                navigation.navigate('Home');
+                // Layar login tetap ada di tumpukan navigasi, jadi opacity-nya
+                // dibalikin dan password dikosongkan. Kalau user tekan back,
+                // form-nya kelihatan lagi, bukan layar kosong.
+                setPassword('');
+                screenOp.value = withDelay(500, withTiming(1, { duration: 200, easing: EASE_OUT }));
+            }, 200);
         }, 900);
     };
 
